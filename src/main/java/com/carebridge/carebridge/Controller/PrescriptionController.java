@@ -1,5 +1,6 @@
 package com.carebridge.carebridge.Controller;
 
+import com.carebridge.carebridge.Dto.ActiveMedicineResponse;
 import com.carebridge.carebridge.Dto.CreatePrescriptionRequest;
 import com.carebridge.carebridge.Repository.PrescriptionRepo;
 import com.carebridge.carebridge.Service.PrescriptionService;
@@ -91,6 +92,18 @@ public class PrescriptionController {
             return new ResponseEntity<>(Map.of("message", "Successfully deleted!"), HttpStatus.OK);
         }catch(Exception ex){
             return new ResponseEntity<>(Map.of("message","Error while deleting this prescription,please try later!"), HttpStatus.BAD_REQUEST);
+        }
+    }
+    @GetMapping("/my-active-medicines")
+    public ResponseEntity<?> getMyActiveMedicines(){
+        try{
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+            ObjectId userId = userDetails.getId();
+            List<ActiveMedicineResponse>response=prescriptionService.getActiveMedicines(userId);
+            return new ResponseEntity<>(response, HttpStatus.OK);
+        }catch(Exception ex){
+            return new ResponseEntity<>(Map.of("message",ex.getMessage()), HttpStatus.BAD_REQUEST);
         }
     }
 }

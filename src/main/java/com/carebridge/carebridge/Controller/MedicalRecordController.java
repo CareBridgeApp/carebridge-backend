@@ -1,6 +1,8 @@
 package com.carebridge.carebridge.Controller;
 
 import com.carebridge.carebridge.Dto.MedicalRecordRequest;
+import com.carebridge.carebridge.Dto.OverviewMedicalRecordResponse;
+import com.carebridge.carebridge.Dto.OverviewResponse;
 import com.carebridge.carebridge.Dto.medicalRecordResponse;
 import com.carebridge.carebridge.Repository.PatientRepo;
 import com.carebridge.carebridge.Service.MedicalRecordSearchService;
@@ -16,6 +18,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -26,6 +29,8 @@ public class MedicalRecordController {
     private MedicalRecordService medicalRecordService;
     @Autowired
     private MedicalRecordSearchService medicalRecordSearchService;
+    @Autowired
+    private PatientRepo patientRepo;
     @PostMapping("/create")
     public ResponseEntity<?> addMedicalRecord(@RequestBody MedicalRecordRequest request){
         try{
@@ -111,6 +116,20 @@ public class MedicalRecordController {
             ObjectId userId = userDetails.getId();
             ObjectId patientId=new ObjectId(id);
             List<medicalRecordResponse>response=medicalRecordSearchService.searchByTitleForDoctor(userId,patientId,title);
+            return new ResponseEntity<>(response,HttpStatus.OK);
+        }catch(Exception e){
+            return new ResponseEntity<>(Map.of("message",e.getMessage()), HttpStatus.BAD_REQUEST);
+        }
+    }
+    @GetMapping("/recent")
+    public ResponseEntity<?> getRecentMedicalRecords(){
+        try {
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+            ObjectId id = userDetails.getId();
+            PatientDetails patient=patientRepo.findByUserid(id);
+            ObjectId patientId=patient.getId();
+            List<OverviewMedicalRecordResponse>response=medicalRecordService.getRecentMedicalRecords(patientId);
             return new ResponseEntity<>(response,HttpStatus.OK);
         }catch(Exception e){
             return new ResponseEntity<>(Map.of("message",e.getMessage()), HttpStatus.BAD_REQUEST);

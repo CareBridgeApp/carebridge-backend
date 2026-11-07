@@ -1,5 +1,6 @@
 package com.carebridge.carebridge.Service;
 
+import com.carebridge.carebridge.Dto.ActiveMedicineResponse;
 import com.carebridge.carebridge.Dto.CreatePrescriptionRequest;
 import com.carebridge.carebridge.Dto.prescriptionResponse;
 import com.carebridge.carebridge.Enum.AccessLevel;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -39,7 +41,7 @@ public class PrescriptionService {
         MedicalRecord record=medicalRecordRepo.findById(recordId)
                 .orElseThrow(() -> new RuntimeException("Create a medical record to create this prescription"));
         ObjectId doctorId=doctor.getId();
-        if(!record.getId().equals(doctorId)){
+        if(!record.getDoctorId().equals(doctorId)){
             throw new RuntimeException("You are not authorized to add a prescription!");
         }
         ObjectId patientId=record.getPatientId();
@@ -142,5 +144,28 @@ public class PrescriptionService {
         response.setMedicalRecordId(prescription.getMedicalRecordId().toHexString());
         response.setMedicines(prescription.getMedicines());
         return response;
+    }
+    public List<ActiveMedicineResponse> getActiveMedicines(ObjectId patientId) {
+        LocalDate today=LocalDate.now();
+        return prescriptionRepo.findByPatientId(patientId)
+                .stream()
+                .filter(p->p.getMedicines()!=null)
+                .flatMap(p->p.getMedicines().stream()
+                        .filter(m->
+                                m.getStartDate()!=null
+                        && m.getEndDate()!=null
+                        && !today.isBefore(m.getStartDate())
+                        && today.isBefore(m.getEndDate()))
+                        .map(m->{
+                            ActiveMedicineResponse dto=new ActiveMedicineResponse();
+                            dto.setName(m.getMedicineName()+m.getDosage());
+                            dto.setDosage(m.getFrequency());
+                            long days= ChronoUnit.DAYS.between(today,m.getEndDate());
+                            ObjectId id=new ObjectId();
+                            dto.setRemainingDuration(days+" days remaining");
+                            dto.setId(id.toHexString());
+                            return dto;
+                        }))
+                .toList();
     }
 }

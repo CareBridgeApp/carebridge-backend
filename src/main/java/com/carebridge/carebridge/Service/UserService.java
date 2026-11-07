@@ -1,5 +1,6 @@
 package com.carebridge.carebridge.Service;
 
+import com.carebridge.carebridge.Dto.UserSignupRequest;
 import com.carebridge.carebridge.Repository.UserRepo;
 import com.carebridge.carebridge.entity.UserDetails;
 import lombok.extern.slf4j.Slf4j;
@@ -17,12 +18,15 @@ public class UserService {
     @Autowired
     private PasswordEncoder passwordEncoder;
     @Transactional
-    public void saveuserdetails(UserDetails userDetails) {
-        try{
-            userDetails.setPassword(passwordEncoder.encode(userDetails.getPassword()));
-            userRepo.save(userDetails);
-        }catch(Exception e){
-            log.error("Error while saving userdetails!", e);
+    public UserDetails saveUserDetails(UserSignupRequest userDetails) {
+        try {
+            UserDetails userDetails1 = new UserDetails();
+            userDetails1.setPassword(passwordEncoder.encode(userDetails.getPassword()));
+            userDetails1.setEmail(userDetails.getEmail());
+            userDetails1.setRole(userDetails.getRole());
+            return userRepo.save(userDetails1);
+        }catch (Exception e){
+            throw new RuntimeException("Error while saving user details");
         }
     }
 

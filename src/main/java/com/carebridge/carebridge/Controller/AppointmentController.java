@@ -1,5 +1,6 @@
 package com.carebridge.carebridge.Controller;
 
+import com.carebridge.carebridge.Dto.AppointmentOverviewResponse;
 import com.carebridge.carebridge.Dto.AppointmentResponseDTO;
 import com.carebridge.carebridge.Exception.SlotAlreadyBookedException;
 import com.carebridge.carebridge.Repository.PatientRepo;
@@ -128,5 +129,16 @@ public class AppointmentController {
             return new ResponseEntity<>(Map.of("message",e.getMessage()),HttpStatus.BAD_REQUEST);
         }
     }
-
+    @GetMapping("/upcoming")
+    public ResponseEntity<?> getUpcomingAppointments() {
+        try {
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+            ObjectId id = userDetails.getId();
+            List<AppointmentOverviewResponse> response=appointmentService.getUpcomingAppointments(id);
+            return new ResponseEntity<>(response, HttpStatus.OK);
+        }catch (Exception e){
+            return new ResponseEntity<>(Map.of("message",e.getMessage()),HttpStatus.BAD_REQUEST);
+        }
+    }
 }

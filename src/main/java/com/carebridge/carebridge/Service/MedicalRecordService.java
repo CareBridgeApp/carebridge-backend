@@ -1,6 +1,7 @@
 package com.carebridge.carebridge.Service;
 
 import com.carebridge.carebridge.Dto.MedicalRecordRequest;
+import com.carebridge.carebridge.Dto.OverviewMedicalRecordResponse;
 import com.carebridge.carebridge.Enum.AccessLevel;
 import com.carebridge.carebridge.Enum.AppointmentStatus;
 import com.carebridge.carebridge.Repository.*;
@@ -153,75 +154,18 @@ public class MedicalRecordService {
         response.setTestsDone(request.getTestsDone());
         return response;
     }
-//    public List<medicalRecordResponse> searchByTitleForPatient(ObjectId userId,String title){
-//        if(title==null || title.isBlank()){
-//            throw new RuntimeException("Title cannot be null or blank");
-//        }
-//        PatientDetails patientDetails=patientRepo.findByUserid(userId);
-//        if(patientDetails==null){
-//            throw new RuntimeException("You are not authorized to view this Patients medical records");
-//        }
-//        ObjectId patientId=patientDetails.getId();
-//        List<MedicalRecord>records=medicalRecordRepo.findByPatientIdAndTitleContainingIgnoreCase(patientId,title);
-//        if(records.isEmpty()){
-//            throw new RuntimeException("No Medical records found for this Patient");
-//        }
-//        return records.stream().map(record->{
-//            medicalRecordResponse dto=new medicalRecordResponse();
-//            dto.setMedicalRecordId(record.getId().toHexString());
-//            dto.setRecordDate(record.getRecordDate());
-//            dto.setDiagnosis(record.getDiagnosis());
-//            dto.setNotes(record.getNotes());
-//            dto.setTestsDone(record.getTestsDone());
-//            dto.setTitle(record.getTitle());
-//            return dto;
-//        }).toList();
-//    }
-//    public List<medicalRecordResponse>searchByTitleForDoctor(ObjectId userId,ObjectId patientId,String title){
-//        if(title==null || title.isBlank()){
-//            throw new RuntimeException("Title cannot be null or blank");
-//        }
-//        DoctorDetails doctorDetails=doctorRepo.findByUserid(userId);
-//        if(doctorDetails==null){
-//            throw new RuntimeException("You are not authorized to view this Patients medical records");
-//        }
-//        ObjectId doctorId=doctorDetails.getId();
-//        doctorPatientRelationship relationship=relationshipRepo.findByDoctorIdAndPatientId(doctorId,patientId).get();
-//        if(relationship==null){
-//            throw new RuntimeException("You are not authorized to view this Patients medical records");
-//        }
-//        if(!relationship.getDoctorId().equals(doctorId)){
-//            throw new RuntimeException("You are not authorized to view this Patients medical records");
-//        }
-//        if(relationship.getAccessLevel().equals(AccessLevel.CONSULTATION_ONLY)){
-//            List<MedicalRecord>records=medicalRecordRepo.findByPatientIdAndDoctorIdAndTitleContainingIgnoreCase(patientId,doctorId,title);
-//            if(records.isEmpty()){
-//                throw new RuntimeException("No Medical records found for this Patient");
-//            }
-//            return records.stream().map(record->{
-//                medicalRecordResponse dto=new medicalRecordResponse();
-//                dto.setMedicalRecordId(record.getId().toHexString());
-//                dto.setRecordDate(record.getRecordDate());
-//                dto.setDiagnosis(record.getDiagnosis());
-//                dto.setNotes(record.getNotes());
-//                dto.setTestsDone(record.getTestsDone());
-//                dto.setTitle(record.getTitle());
-//                return dto;
-//            }).toList();
-//        }
-//        List<MedicalRecord>records=medicalRecordRepo.findByPatientIdAndTitleContainingIgnoreCase(patientId,title);
-//        if(records.isEmpty()){
-//            throw new RuntimeException("No Medical records found for this Patient");
-//        }
-//        return records.stream().map(record->{
-//            medicalRecordResponse dto=new medicalRecordResponse();
-//            dto.setMedicalRecordId(record.getId().toHexString());
-//            dto.setRecordDate(record.getRecordDate());
-//            dto.setDiagnosis(record.getDiagnosis());
-//            dto.setNotes(record.getNotes());
-//            dto.setTestsDone(record.getTestsDone());
-//            dto.setTitle(record.getTitle());
-//            return dto;
-//        }).toList();
-//    }
+    public List<OverviewMedicalRecordResponse> getRecentMedicalRecords(ObjectId patientId) {
+        List<MedicalRecord>records=medicalRecordRepo.findTop3ByPatientIdOrderByRecordDateDesc(patientId);
+        if(records.isEmpty()){
+            return List.of();
+        }
+        return records.stream().map(record->{
+            OverviewMedicalRecordResponse dto=new OverviewMedicalRecordResponse();
+            dto.setId(record.getId().toHexString());
+            dto.setDateTime(record.getRecordDate());
+            dto.setTitle(record.getTitle());
+            return dto;
+        }).toList();
+    }
+
 }

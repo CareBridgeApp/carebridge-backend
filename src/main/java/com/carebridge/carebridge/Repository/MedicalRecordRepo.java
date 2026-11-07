@@ -18,9 +18,7 @@ public interface MedicalRecordRepo extends MongoRepository<MedicalRecord, Object
             ObjectId patientId,
             String title
     );
-    List<MedicalRecord> findByPatientIdAndDoctorIdAndTitleContainingIgnoreCase(
-            ObjectId patientId,
-            ObjectId doctorId,
-            String title
+    List<MedicalRecord> findTop3ByPatientIdOrderByRecordDateDesc(
+            ObjectId patientId
     );
 }

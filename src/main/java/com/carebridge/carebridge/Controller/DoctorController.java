@@ -36,7 +36,7 @@ public class DoctorController {
     @Autowired
     private DoctorSearchService doctorSearchService;
     @GetMapping("/getprofile")
-    public ResponseEntity<?> getdoctordetails(DoctorDetails doctorDetails){
+    public ResponseEntity<?> getDoctorDetails(DoctorDetails doctorDetails){
         try {
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             UserDetails userDetails = (UserDetails) authentication.getPrincipal();
@@ -48,12 +48,12 @@ public class DoctorController {
         }
     }
     @PutMapping("/update")
-    public ResponseEntity<?> updatedoctordetails(DoctorDetails doctorDetails){
+    public ResponseEntity<?> updateDoctorDetails(DoctorDetails doctorDetails){
         doctorRepo.save(doctorDetails);
         return new ResponseEntity<>(doctorDetails, HttpStatus.OK);
     }
     @DeleteMapping("/delete")
-    public ResponseEntity<?> deletedoctordetails(){
+    public ResponseEntity<?> deleteDoctorDetails(){
         try{
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             UserDetails userDetails = (UserDetails) authentication.getPrincipal();
@@ -65,7 +65,7 @@ public class DoctorController {
         }
     }
     @PostMapping("/search")
-    public ResponseEntity<List<DoctorResponseDTO>> searchdoctordetails(@RequestBody DoctorRequestDTO requestDTO){
+    public ResponseEntity<List<DoctorResponseDTO>> searchDoctorDetails(@RequestBody DoctorRequestDTO requestDTO){
         try{
             List<DoctorResponseDTO> doctors=doctorSearchService.doctorSearch(requestDTO);
             return new ResponseEntity<>(doctors, HttpStatus.OK);

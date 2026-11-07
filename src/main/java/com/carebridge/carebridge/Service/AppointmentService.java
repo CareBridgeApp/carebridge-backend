@@ -1,5 +1,6 @@
 package com.carebridge.carebridge.Service;
 
+import com.carebridge.carebridge.Dto.AppointmentOverviewResponse;
 import com.carebridge.carebridge.Dto.AppointmentResponseDTO;
 import com.carebridge.carebridge.Enum.AppointmentStatus;
 import com.carebridge.carebridge.Exception.SlotAlreadyBookedException;
@@ -133,4 +134,30 @@ public class AppointmentService {
         appointment.setStatus(AppointmentStatus.COMPLETED);
         return appointmentRepo.save(appointment);
     }
+    public List<AppointmentOverviewResponse> getUpcomingAppointments(ObjectId patientId) {
+        PatientDetails patient=patientRepo.findById(patientId).orElseThrow(()->new RuntimeException("Patient Not Found"));
+        List<Appointments> appointments=appointmentRepo
+                .findByPatientIdAndStatusAndAppointmentDateAfterOrderByAppointmentDateAsc(
+                        patientId,AppointmentStatus.CONFIRMED,LocalDateTime.now()
+                );
+        if(appointments==null || appointments.isEmpty()) {
+            return List.of();
+        }
+        return appointments.stream()
+                .map(appointment ->{
+                    AppointmentOverviewResponse dto = new AppointmentOverviewResponse();
+                    dto.setDateTime(appointment.getAppointmentDate());
+                    ObjectId doctorId=appointment.getDoctorId();
+                    DoctorDetails doctor=doctorRepo.findById(doctorId).get();
+                    dto.setLocation(doctor.getCity()+","+doctor.getState());
+                    dto.setSpecialization(doctor.getSpecialization());
+                    dto.setDoctorName(doctor.getName());
+                    dto.setProfileUrl(doctor.getProfilePictureUrl());
+                    dto.setSpecialization(doctor.getSpecialization());
+                    dto.setStatus("Confirmed");
+                    return dto;
+                }
+                ).toList();
+    }
+
 }

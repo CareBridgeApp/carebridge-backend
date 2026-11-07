@@ -18,8 +18,9 @@ public class DoctorResponseDTO {
     private String city;
     private String phone;
     private String gender;
+    private String profilePictureUrl;
 
-    public DoctorResponseDTO(String hexString, String name, String specialization, String state, String city, List<String> qualification, String phone, String gender) {
+    public DoctorResponseDTO(String hexString, String name, String specialization, String state, String city, List<String> qualification, String phone, String gender,String url) {
         this.id = hexString;
         this.name = name;
         this.specialization = specialization;
@@ -28,5 +29,6 @@ public class DoctorResponseDTO {
         this.qualification = qualification;
         this.phone = phone;
         this.gender = gender;
+        this.profilePictureUrl = url;
     }
 }

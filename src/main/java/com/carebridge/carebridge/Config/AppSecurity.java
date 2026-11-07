@@ -42,6 +42,8 @@ public class AppSecurity {
                         .requestMatchers("/api/auth/me").authenticated()
                         .requestMatchers("/prescription/**").authenticated()
                         .requestMatchers("/ai/chat/**").authenticated()
+                        .requestMatchers("/medical-reports/**").authenticated()
+                        .requestMatchers("/overview/**").authenticated()
                         .anyRequest().permitAll()
                 )
                 .exceptionHandling(e->e.authenticationEntryPoint(

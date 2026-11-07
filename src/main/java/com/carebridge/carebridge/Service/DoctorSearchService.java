@@ -24,7 +24,7 @@ public class DoctorSearchService {
         if(requestDTO.getName()!=null &&  !requestDTO.getName().equals("")){
             criteriaList.add(Criteria.where("name").regex(Pattern.quote(requestDTO.getName().trim()),"i"));
         }
-        // Search by specialisation
+        // Search by specialization
         if (requestDTO.getSpecialization() != null &&
                 !requestDTO.getSpecialization().trim().isEmpty()) {
 
@@ -75,7 +75,8 @@ public class DoctorSearchService {
                         doctor.getCity(),
                         doctor.getQualification(),
                         doctor.getPhone(),
-                        doctor.getGender()
+                        doctor.getGender(),
+                        doctor.getProfilePictureUrl()
                 ))
                 .toList();
     }

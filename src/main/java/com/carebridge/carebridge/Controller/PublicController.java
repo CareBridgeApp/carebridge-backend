@@ -1,5 +1,6 @@
 package com.carebridge.carebridge.Controller;
 
+import com.carebridge.carebridge.Dto.UserSignupRequest;
 import com.carebridge.carebridge.Enum.IntentType;
 import com.carebridge.carebridge.Repository.DoctorRepo;
 import com.carebridge.carebridge.Repository.PatientRepo;
@@ -12,6 +13,7 @@ import com.carebridge.carebridge.entity.DoctorDetails;
 import com.carebridge.carebridge.entity.PatientDetails;
 import com.carebridge.carebridge.entity.UserDetails;
 import lombok.extern.slf4j.Slf4j;
+import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -40,33 +42,35 @@ public class PublicController {
     @Autowired
     private IntentClassificationService classifier;
     @PostMapping("/signup")
-    public ResponseEntity<?> signup(@RequestBody UserDetails userDetails) {
+    public ResponseEntity<?> signup(@RequestBody UserSignupRequest userDetails) {
         UserDetails user = userRepo.findByEmail(userDetails.getEmail());
-        if (user != null) {
-            PatientDetails patient = patientRepo.findByUserid(userDetails.getId());
+        UserDetails userDetails1=new UserDetails();
+        if (user!=null) {
+            ObjectId userId = user.getId();
+            PatientDetails patient = patientRepo.findByUserid(userId);
             if (patient != null) {
                 return new ResponseEntity<>(Map.of("message", "Profile already exists for this user"), HttpStatus.BAD_REQUEST);
             } else {
                 DoctorDetails doctor =
-                        doctorRepo.findByUserid(userDetails.getId());
+                        doctorRepo.findByUserid(userId);
                 if (doctor != null) {
                     return new ResponseEntity<>(
                             Map.of("message", "Profile already exists for this user"),
                             HttpStatus.BAD_REQUEST
                     );
                 }
-                userService.saveuserdetails(userDetails);
+                userDetails1 =userService.saveUserDetails(userDetails);
                 return new ResponseEntity<>(
                         Map.of(
                                 "message", "User Details have been successfully updated!",
-                                "userId", userDetails.getId().toHexString()
+                                "userId", userDetails1.getId().toHexString()
                         ), HttpStatus.CREATED
                 );
             }
         }
-        userService.saveuserdetails(userDetails);
+        userDetails1= userService.saveUserDetails(userDetails);
         return new ResponseEntity<>(
-                Map.of("userId", userDetails.getId().toHexString()),
+                Map.of("userId", userDetails1.getId().toHexString()),
                 HttpStatus.OK
         );
     }
@@ -86,7 +90,7 @@ public class PublicController {
         }
     }
     @PostMapping("/patientSignup")
-    public ResponseEntity<?> PatientSignup(@RequestBody PatientDetails patientDetails) {
+    public ResponseEntity<?> patientSignup(@RequestBody PatientDetails patientDetails) {
         try {
             patientRepo.save(patientDetails);
             return new ResponseEntity<>(Map.of("message", "Signup Successful!"), HttpStatus.OK);
@@ -95,7 +99,7 @@ public class PublicController {
         }
     }
     @PostMapping("/doctorSignup")
-    public ResponseEntity<?> DoctorSignup(@RequestBody DoctorDetails doctorDetails) {
+    public ResponseEntity<?> doctorSignup(@RequestBody DoctorDetails doctorDetails) {
         try {
             doctorRepo.save(doctorDetails);
             return new ResponseEntity<>(Map.of("message","Signup Successful!"), HttpStatus.OK);

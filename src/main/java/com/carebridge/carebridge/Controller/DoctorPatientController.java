@@ -34,11 +34,12 @@ public class DoctorPatientController {
         }
     }
     @PatchMapping("/{relationshipId}/revoke")
-    public ResponseEntity<?> revokeRelationship(@PathVariable("relationshipId") ObjectId relationshipId){
+    public ResponseEntity<?> revokeRelationship(@PathVariable("relationshipId") String relationship_Id){
         try{
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             UserDetails userDetails = (UserDetails) authentication.getPrincipal();
             ObjectId id = userDetails.getId();
+            ObjectId relationshipId = new ObjectId(relationship_Id);
             doctorPatientService.revokeRelationship(id, relationshipId);
             return new ResponseEntity<>(Map.of("message","Medical history access revoked successfully!"), HttpStatus.OK);
         }catch(Exception e){

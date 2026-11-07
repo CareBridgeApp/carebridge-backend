@@ -17,7 +17,7 @@ public class DoctorDetails {
     @Id
     private ObjectId id;
     private ObjectId userid;
-
+    private String hospitalName;
     private String name;
     private String gender;
     private String specialization;

@@ -35,6 +35,22 @@ public class CloudinaryService {
                 "publicId", publicId
         );
     }
+    public Map<String, String> uploadReport(MultipartFile file, String folder)
+            throws IOException {
+        String resourceType = file.getContentType().equals("application/pdf")
+                ? "raw"
+                : "image";
+        Map<?,?>result=cloudinary.uploader().upload(
+                file.getBytes(),
+                ObjectUtils.asMap(
+                        "folder", folder,
+                        "resource_type", resourceType
+                )
+        );
+        String publicId = result.get("public_id").toString();
+        String url=result.get("url").toString();
+        return Map.of("url",url,"publicId",publicId);
+    }
 
     public void deleteProfilePicture(String publicId)
             throws IOException {
