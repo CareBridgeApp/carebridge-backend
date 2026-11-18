@@ -17,12 +17,29 @@ import java.util.regex.Pattern;
 public class DoctorSearchService {
     @Autowired
     private MongoTemplate mongoTemplate;
+    private String buildTitleRegex(String title) {
+        StringBuilder regex = new StringBuilder();
+
+        for (char c : title.trim().toCharArray()) {
+            if (Character.isWhitespace(c) || c == '-') {
+                continue;
+            }
+
+            if ("\\.[]{}()*+?^$|".indexOf(c) >= 0) {
+                regex.append('\\');
+            }
+
+            regex.append(c).append("[\\s-]*");
+        }
+
+        return regex.toString();
+    }
     public List<DoctorResponseDTO>doctorSearch(DoctorRequestDTO requestDTO){
         Query query = new Query();
         List<Criteria> criteriaList = new ArrayList<>();
         //Search by doctor name
         if(requestDTO.getName()!=null &&  !requestDTO.getName().equals("")){
-            criteriaList.add(Criteria.where("name").regex(Pattern.quote(requestDTO.getName().trim()),"i"));
+            criteriaList.add(Criteria.where("name").regex(buildTitleRegex(requestDTO.getName()),"i"));
         }
         // Search by specialization
         if (requestDTO.getSpecialization() != null &&
