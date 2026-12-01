@@ -46,7 +46,7 @@ public class DoctorSearchService {
                 !requestDTO.getSpecialization().trim().isEmpty()) {
 
             criteriaList.add(
-                    Criteria.where("specialisation")
+                    Criteria.where("specialization")
                             .is(requestDTO.getSpecialization())
             );
         }

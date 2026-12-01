@@ -31,7 +31,7 @@ public class MedicalRecordEmbeddingService {
                 Diagnosis: %s
                 Notes: %s
                 Date: %s
-                "Doctor name: %s
+                Doctor name: %s
                 """.formatted(
                         medicalRecord.getDiagnosis(),
                         medicalRecord.getNotes(),
