@@ -20,16 +20,15 @@ public class DoctorPatientService {
     private DoctorPatientRelationshipRepo relationshipRepo;
     @Autowired
     private PatientRepo patientRepo;
-    public doctorPatientRelationship createRelationship(AppointmentRequestDTO request, ObjectId patientId) {
+    public void createRelationship(ObjectId doctorId, ObjectId patientId) {
         doctorPatientRelationship doctorPatientRelationship = new doctorPatientRelationship();
-        doctorPatientRelationship.setDoctorId(request.getDoctorId());
+        doctorPatientRelationship.setDoctorId(doctorId);
         doctorPatientRelationship.setPatientId(patientId);
         doctorPatientRelationship.setAccessLevel(AccessLevel.CONSULTATION_ONLY);
         doctorPatientRelationship.setRelationshipType(RelationshipType.TREATING_DOCTOR);
         doctorPatientRelationship.setStartedAt(LocalDateTime.now());
         doctorPatientRelationship.setStatus(RelationshipStatus.ACTIVE);
         relationshipRepo.save(doctorPatientRelationship);
-        return doctorPatientRelationship;
     }
     public boolean validateRelationship(ObjectId patientId, ObjectId DoctorId){
         return relationshipRepo.existsByDoctorIdAndPatientIdAndStatus(patientId,DoctorId, RelationshipStatus.ACTIVE);

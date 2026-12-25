@@ -65,7 +65,12 @@ public class MedicalReportService {
             throw new RuntimeException("You are not authorised to upload medical report");
         }
         ObjectId doctorId=doctor.getId();
-        ObjectId patientId=new ObjectId(request.getPatientId());
+        ObjectId medicalRecordId=new  ObjectId(request.getMedicalRecordId());
+        MedicalRecord record=medicalRecordRepo.findById(medicalRecordId).orElse(null);
+        if(record==null){
+            throw new RuntimeException("Medical record not found for this report");
+        }
+        ObjectId patientId=record.getPatientId();
         if(relationshipRepo.findByDoctorIdAndPatientId(doctorId,patientId).isEmpty()){
             throw new RuntimeException("You are not authorised to upload medical report");
         }
@@ -80,15 +85,16 @@ public class MedicalReportService {
         report.setCloudinaryPublicId(result.get("publicId").toString());
         report.setReportName(request.getReportName());
         report.setReportType(request.getReportType());
-        ObjectId medicalRecordId=new ObjectId(request.getMedicalRecordId());
         report.setMedicalRecordId(medicalRecordId);
         report.setUploadedByName("Dr."+doctor.getName());
-        medicalReportRepo.save(report);
+        report=medicalReportRepo.save(report);
         MedicalReportResponse response=new MedicalReportResponse();
         response.setReportType(request.getReportType());
         response.setReportName(request.getReportName());
         response.setUploadedDate(LocalDateTime.now());
         response.setUrl(result.get("url").toString());
+        response.setMedicalRecordId(medicalRecordId.toString());
+        response.setId(report.getId().toString());
         return response;
     }
     public List<OverviewMedicalReportResponse> findRecentMedicalReports(ObjectId patientId) {
@@ -100,7 +106,7 @@ public class MedicalReportService {
             OverviewMedicalReportResponse response=new OverviewMedicalReportResponse();
             response.setId(report.getId().toHexString());
             response.setDate(report.getUploadedAt());
-            response.setType(report.getReportType());
+            response.setType(String.valueOf(report.getReportType()));
             response.setTitle(report.getReportName());
             response.setDoctorName(report.getUploadedByName());
             return response;
@@ -207,7 +213,7 @@ public class MedicalReportService {
         query.addCriteria(
                 Criteria.where("patientId").is(patientId)
         );
-        if(request.getReportType()!=null && !request.getReportType().isBlank()){
+        if(request.getReportType() != null){
             query.addCriteria(Criteria.where("reportType").is(request.getReportType()));
         }
         if(request.getReportName()!=null && !request.getReportName().isBlank()){

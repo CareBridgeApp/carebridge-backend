@@ -20,14 +20,11 @@ public class UserServiceAuth implements UserDetailsService {
         com.carebridge.carebridge.entity.UserDetails user=userRepo.findByEmail(username);
         if (user != null) {
 
-            UserDetails userdetails =
-                    org.springframework.security.core.userdetails.User.builder()
+            return org.springframework.security.core.userdetails.User.builder()
                             .username(user.getEmail())
                             .password(user.getPassword())
                             .roles(user.getRole())
                             .build();
-
-            return userdetails;
         }
 
         throw new UsernameNotFoundException(

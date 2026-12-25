@@ -1,5 +1,6 @@
 package com.carebridge.carebridge.Dto;
 
+import com.carebridge.carebridge.Enum.ReportType;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -11,7 +12,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 public class MedicalReportResponse {
     private String id;
-    private String reportType;
+    private ReportType reportType;
     private String reportName;
     private LocalDateTime uploadedDate;
     private String uploadedBy;

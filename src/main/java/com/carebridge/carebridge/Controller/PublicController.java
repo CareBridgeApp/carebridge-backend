@@ -74,7 +74,6 @@ public class PublicController {
                 HttpStatus.OK
         );
     }
-
     @PostMapping("/login1")
     public ResponseEntity<?> login_user(@RequestBody LoginEntry loginEntry) {
         try{
@@ -85,8 +84,8 @@ public class PublicController {
             String jwt = jwtutil.generateToken(userid);
             return new ResponseEntity<>(jwt, HttpStatus.OK);
         }catch(Exception e){
-            log.error("Error occured while signing up",e);
-            return new ResponseEntity<>(Map.of("message","Error ocurred while signing up!"),HttpStatus.UNAUTHORIZED);
+            log.error("Error occurred while signing up",e);
+            return new ResponseEntity<>(Map.of("message","Error occurred while signing up!"),HttpStatus.UNAUTHORIZED);
         }
     }
     @PostMapping("/patientSignup")

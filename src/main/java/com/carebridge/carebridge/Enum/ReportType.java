@@ -1,0 +1,14 @@
+package com.carebridge.carebridge.Enum;
+
+public enum ReportType {
+    LAB_REPORT,
+    RADIOLOGY_REPORT,
+    DISCHARGE_SUMMARY,
+    CONSULTATION_NOTE,
+    PATHOLOGY_REPORT,
+    ECG_REPORT,
+    PROCEDURE_REPORT,
+    VACCINATION_RECORD,
+    MENTAL_HEALTH_REPORT,
+    OTHER
+}

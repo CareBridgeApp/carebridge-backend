@@ -1,5 +1,6 @@
 package com.carebridge.carebridge.entity;
 
+import com.carebridge.carebridge.Enum.ReportType;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -21,7 +22,7 @@ public class MedicalReports {
     private ObjectId medicalRecordId;
     private ObjectId uploadedById;
     private String reportName;
-    private String reportType;
+    private ReportType reportType;
     private String cloudinaryPublicId;
     private String cloudinaryPublicUrl;
     private LocalDateTime uploadedAt;

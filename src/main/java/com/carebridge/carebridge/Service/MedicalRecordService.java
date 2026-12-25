@@ -34,7 +34,7 @@ public class MedicalRecordService {
     @Autowired
     private MedicalRecordEmbeddingService medicalRecordEmbeddingService;
     @Transactional
-    public MedicalRecord createMedicalRecord(MedicalRecordRequest request,ObjectId userId) {
+    public medicalRecordResponse createMedicalRecord(MedicalRecordRequest request,ObjectId userId) {
         //Find Appointment
         ObjectId appointmentId = new ObjectId(request.getAppointmentId());
         Appointments appointment=appointmentRepo.findById(appointmentId).orElseThrow(()->new RuntimeException("appointment not found"));
@@ -64,7 +64,13 @@ public class MedicalRecordService {
         medicalRecord.setTitle(request.getTitle());
         medicalRecord=medicalRecordRepo.save(medicalRecord);
         medicalRecordEmbeddingService.saveMedicalEmbeddings(medicalRecord);
-        return medicalRecord;
+        medicalRecordResponse response=new medicalRecordResponse();
+        response.setDiagnosis(request.getDiagnosis());
+        response.setNotes(request.getNotes());
+        response.setTestsDone(request.getTestsDone());
+        response.setTitle(request.getTitle());
+        response.setMedicalRecordId(medicalRecord.getId().toString());
+        return response;
     }
     public List<medicalRecordResponse> getMyMedicalRecords(ObjectId userId) {
         PatientDetails patient=patientRepo.findByUserid(userId);

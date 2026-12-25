@@ -5,6 +5,7 @@ import com.carebridge.carebridge.Dto.AppointmentResponseDTO;
 import com.carebridge.carebridge.Enum.AppointmentStatus;
 import com.carebridge.carebridge.Exception.SlotAlreadyBookedException;
 import com.carebridge.carebridge.Repository.AppointmentRepo;
+import com.carebridge.carebridge.Repository.DoctorPatientRelationshipRepo;
 import com.carebridge.carebridge.Repository.DoctorRepo;
 import com.carebridge.carebridge.Repository.PatientRepo;
 import com.carebridge.carebridge.Dto.AppointmentRequestDTO;
@@ -31,6 +32,8 @@ public class AppointmentService {
     private PatientRepo patientRepo;
     @Autowired
     private DoctorRepo doctorRepo;
+    @Autowired
+    private DoctorPatientService doctorPatientService;
     public List<LocalTime> getBookedSlots(
             ObjectId doctorId,
             LocalDate date) {
@@ -94,12 +97,12 @@ public class AppointmentService {
             throw new SlotAlreadyBookedException("This time slot was just booked by another patient");
         }
     }
-    public List<Appointments> getappointmentsfordoctor(ObjectId userid) {
+    public List<Appointments> getAppointmentsForDoctor(ObjectId userid) {
         DoctorDetails doctor=doctorRepo.findByUserid(userid);
         ObjectId doctorId=doctor.getId();
         return appointmentRepo.findByDoctorId(doctorId);
     }
-    public List<Appointments> getappointmentsforpatient(ObjectId userid) {
+    public List<Appointments> getAppointmentsForPatient(ObjectId userid) {
         PatientDetails patient=patientRepo.findByUserid(userid);
         ObjectId patientId=patient.getId();
         return appointmentRepo.findByPatientId(patientId);
@@ -113,6 +116,11 @@ public class AppointmentService {
         if(appointment.getStatus().equals(AppointmentStatus.CANCELLED)) {
             throw new AccessDeniedException("Appointment was already cancelled by Patient");
         }
+        ObjectId doctorId=doctor.getId();
+        ObjectId patientId=appointment.getPatientId();
+        if(!doctorPatientService.validateRelationship(doctorId,patientId)){
+            doctorPatientService.createRelationship(doctorId,patientId);
+        }
         appointment.setStatus(AppointmentStatus.CONFIRMED);
         return appointmentRepo.save(appointment);
     }
@@ -125,9 +133,15 @@ public class AppointmentService {
         appointment.setStatus(AppointmentStatus.CANCELLED);
         return appointmentRepo.save(appointment);
     }
-    public Appointments CompleteAppointment(ObjectId userid, ObjectId appointmentId) throws AccessDeniedException {
+    public Appointments completeAppointment(ObjectId userid, ObjectId appointmentId) throws AccessDeniedException {
         DoctorDetails doctor=doctorRepo.findByUserid(userid);
+        if(doctor==null){
+            throw new AccessDeniedException("Doctor Not Found");
+        }
         Appointments appointment=appointmentRepo.findById(appointmentId).orElseThrow(()->new RuntimeException("Appointment Not Found"));
+        if(!appointment.getDoctorId().equals(doctor.getId())) {
+            throw new AccessDeniedException("You cannot complete this appointment");
+        }
         if(!appointment.getStatus().equals(AppointmentStatus.CONFIRMED)) {
             throw  new AccessDeniedException("Confirm the appointment to be completed!");
         }
@@ -135,7 +149,6 @@ public class AppointmentService {
         return appointmentRepo.save(appointment);
     }
     public List<AppointmentOverviewResponse> getUpcomingAppointments(ObjectId patientId) {
-        PatientDetails patient=patientRepo.findById(patientId).orElseThrow(()->new RuntimeException("Patient Not Found"));
         List<Appointments> appointments=appointmentRepo
                 .findByPatientIdAndStatusAndAppointmentDateAfterOrderByAppointmentDateAsc(
                         patientId,AppointmentStatus.CONFIRMED,LocalDateTime.now()

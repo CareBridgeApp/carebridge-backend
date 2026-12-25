@@ -41,24 +41,18 @@ public class AppointmentController {
             UserDetails userDetails = (UserDetails) authentication.getPrincipal();
             ObjectId id = userDetails.getId();
             AppointmentResponseDTO appointment = appointmentService.addAppointment(id, request);
-            PatientDetails patientDetails=patientRepo.findByUserid(id);
-            ObjectId patientId=patientDetails.getId();
-            ObjectId doctorId=request.getDoctorId();
-            if(!doctorPatientService.validateRelationship(doctorId,patientId)){
-                doctorPatientService.createRelationship(request,patientId);
-            }
             return new ResponseEntity<>(appointment, HttpStatus.OK);
         }catch (SlotAlreadyBookedException e){
             return new ResponseEntity<>(Map.of("message",e.getMessage()),HttpStatus.BAD_REQUEST);
         }
     }
     @GetMapping("/get/doctor")
-    public ResponseEntity<?> getAppointmentsfordoctor() {
+    public ResponseEntity<?> getAppointmentsForDoctor() {
         try {
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             UserDetails userDetails = (UserDetails) authentication.getPrincipal();
             ObjectId id = userDetails.getId();
-            List<Appointments> appointments= appointmentService.getappointmentsfordoctor(id);
+            List<Appointments> appointments= appointmentService.getAppointmentsForDoctor(id);
             return new ResponseEntity<>(appointments, HttpStatus.OK);
         }catch (Exception e){
             return new ResponseEntity<>
@@ -78,12 +72,12 @@ public class AppointmentController {
         }
     }
     @GetMapping("/get/patient")
-    public ResponseEntity<?> getAppointmentsforpatient() {
+    public ResponseEntity<?> getAppointmentsForPatient() {
         try {
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             UserDetails userDetails = (UserDetails) authentication.getPrincipal();
             ObjectId id = userDetails.getId();
-            List<Appointments>appointments=appointmentService.getappointmentsforpatient(id);
+            List<Appointments>appointments=appointmentService.getAppointmentsForPatient(id);
             return new ResponseEntity<>(appointments, HttpStatus.OK);
         }catch (Exception e){
             return new ResponseEntity<>(Map.of("message","Error While getting appointments"),HttpStatus.BAD_REQUEST);
@@ -123,7 +117,7 @@ public class AppointmentController {
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             UserDetails userDetails = (UserDetails) authentication.getPrincipal();
             ObjectId id = userDetails.getId();
-            Appointments appointments=appointmentService.CompleteAppointment(id,appointmentId);
+            Appointments appointments=appointmentService.completeAppointment(id,appointmentId);
             return new ResponseEntity<>(appointments, HttpStatus.OK);
         } catch (AccessDeniedException e) {
             return new ResponseEntity<>(Map.of("message",e.getMessage()),HttpStatus.BAD_REQUEST);

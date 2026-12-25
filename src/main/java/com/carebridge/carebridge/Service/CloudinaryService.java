@@ -48,7 +48,7 @@ public class CloudinaryService {
                 )
         );
         String publicId = result.get("public_id").toString();
-        String url=result.get("url").toString();
+        String url=result.get("secure_url").toString();
         return Map.of("url",url,"publicId",publicId);
     }
 

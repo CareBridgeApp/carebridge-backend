@@ -37,7 +37,7 @@ public class MedicalRecordController {
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             UserDetails userDetails = (UserDetails) authentication.getPrincipal();
             ObjectId id = userDetails.getId();
-            MedicalRecord medicalRecord=medicalRecordService.createMedicalRecord(request,id);
+            medicalRecordResponse medicalRecord=medicalRecordService.createMedicalRecord(request,id);
             return new ResponseEntity<>(medicalRecord, HttpStatus.OK);
         }catch(Exception e){
             return new ResponseEntity<>(Map.of("message",e.getMessage()), HttpStatus.BAD_REQUEST);
